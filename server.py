@@ -1,5 +1,6 @@
 from flask import Flask, request, jsonify, Response
 from flask_cors import CORS
+import os
 import yt_dlp
 import requests
 
@@ -52,9 +53,10 @@ def yt_download():
             return jsonify({"error": "no direct url"}), 500
         r = requests.get(direct, stream=True, timeout=120)
         r.raise_for_status()
-        return Response(r.iter_content(chunk_size=8192), headers=dict(r.headers))
+        headers = {"Content-Type": r.headers.get("Content-Type", "video/mp4")}
+        return Response(r.iter_content(chunk_size=8192), headers=headers)
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5001, debug=True)
+    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", "5001")), debug=False)
